@@ -1,0 +1,29 @@
+<mule xmlns="http://www.mulesoft.org/schema/mule/core" xmlns:doc="http://www.mulesoft.org/schema/mule/documentation" xmlns:http="http://www.mulesoft.org/schema/mule/http" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:ee="http://www.mulesoft.org/schema/mule/ee/core" xsi:schemaLocation="http://www.mulesoft.org/schema/mule/core http://www.mulesoft.org/schema/mule/core/current/mule.xsd  http://www.mulesoft.org/schema/mule/http http://www.mulesoft.org/schema/mule/http/current/mule-http.xsd
+	http://www.mulesoft.org/schema/mule/ee/core http://www.mulesoft.org/schema/mule/ee/core/current/mule-ee.xsd">
+    <http:listener-config name="Listener-config">
+        <http:listener-connection host="0.0.0.0" port="8081"></http:listener-connection>
+    </http:listener-config>
+    <flow name="name1">
+        <http:listener config-ref="Listener-config" doc:id="lbjqsg" doc:name="Listener" path="/hello"></http:listener>
+        <choice doc:name="Choice" doc:id="gejwwb">
+          
+        <when doc:name="When" expression='payload.reason == "AccessDenied"'>
+                <logger doc:name="Logger" doc:id="xuxxll" message='"sent to ticket system"'/></when>
+            <otherwise>
+                <logger doc:name="Logger" doc:id="iomnhn" message='"send to retry"'/>
+            </otherwise></choice>
+        <ee:transform doc:name="Transform Message" doc:id="owzyxb" >
+            <ee:message >
+                <ee:set-payload doc:name="Set payload" doc:id="bqdkly" ><![CDATA[%dw 2.0
+output application/json
+---
+{
+  received: payload.job,
+  reason: payload.reason,
+  status: if (payload.reason == "AccessDenied") "Needs a human" else "Will retry"
+}]]></ee:set-payload>
+            </ee:message>
+        </ee:transform>
+    </flow>
+</mule>
